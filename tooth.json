@@ -11,7 +11,8 @@
     "homepage": "https://github.com/Maskviva/crossbind",
     "tags": [
       "platform:levilamina",
-      "type:mod"
+      "type:mod",
+      "utility"
     ]
   },
   "variants": [
