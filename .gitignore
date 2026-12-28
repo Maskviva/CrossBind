@@ -1,7 +1,10 @@
 /.idea
 /target
+/bds server/
 /devdocs
 Cargo.lock
 
 CONVENTIONS.md
 DEVLOG.md
+__pycache__/
+/site

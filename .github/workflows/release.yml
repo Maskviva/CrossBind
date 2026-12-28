@@ -36,36 +36,19 @@ jobs:
       - run: cargo build -p crossbind-mod --release $FEATURES --verbose
         shell: bash
 
-      # The release tag is the source of truth for the version. A tag that disagrees
-      # with manifest.json means a server owner installs something whose version does
-      # not match what lip recorded, so it stops here instead.
-      - name: Check the version against the tag
-        shell: bash
-        run: |
-          tag="${GITHUB_REF_NAME#v}"
-          manifest=$(python -c "import json;print(json.load(open('manifest.json'))['version'])")
-          tooth=$(python -c "import json;print(json.load(open('tooth.json'))['version'])")
-          echo "tag=$tag manifest=$manifest tooth=$tooth"
-          if [ "$tag" != "$manifest" ] || [ "$tag" != "$tooth" ]; then
-            echo "::error::version mismatch: tag $tag, manifest.json $manifest, tooth.json $tooth"
-            exit 1
-          fi
+      - uses: actions/setup-go@v6
+        if: matrix.target_type == 'server'
+        with:
+          go-version-file: tools/transport/go.mod
+          cache-dependency-path: tools/transport/go.sum
 
-      # lip places the archive contents directly into mods/crossbind/, so the archive
-      # is flat: the dll and the manifest side by side, with no wrapping directory.
-      - name: Stage the artifact
+      - name: Test local transport bridge
+        if: matrix.target_type == 'server'
+        run: go -C tools/transport test -mod=readonly ./...
+
+      - name: Verify Pier ABI and stage the artifact
         shell: bash
-        run: |
-          mkdir -p out
-          cp target/release/crossbind.dll out/
-          python -c "
-          import json
-          m = json.load(open('manifest.json'))
-          m['platform'] = '${{ matrix.target_type }}'
-          json.dump(m, open('out/manifest.json', 'w'), indent=4)
-          "
-          cp README.md LICENSE out/ 2>/dev/null || true
-          ls -l out
+        run: python -X utf8 tools/stage.py ${{ matrix.target_type }} --out out --tag "$GITHUB_REF_NAME"
 
       - uses: actions/upload-artifact@v7
         with:

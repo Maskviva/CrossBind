@@ -2,7 +2,7 @@
   "format_version": 3,
   "format_uuid": "289f771f-2c9a-4d73-9f3f-8492495a924d",
   "tooth": "github.com/Maskviva/CrossBind",
-  "version": "0.2.1",
+  "version": "1.0.0",
   "info": {
     "name": "CrossBind",
     "description": "Lets Bedrock clients on a different protocol version join the server, by translating packets in both directions.",
@@ -11,16 +11,15 @@
     "homepage": "https://github.com/Maskviva/crossbind",
     "tags": [
       "platform:levilamina",
-      "type:mod",
-      "utility"
+      "type:mod"
     ]
   },
   "variants": [
     {
       "platform": "win-x64",
       "dependencies": {
-        "github.com/LiteLDev/LeviLamina": "26.32.*",
-        "github.com/Maskviva/Pier": "26.32.2"
+        "github.com/LiteLDev/LeviLamina": "26.60.12",
+        "github.com/Redstone-Circuit-Communication/Pier": "26.60.2"
       },
       "assets": [
         {
@@ -32,7 +31,7 @@
             {
               "type": "dir",
               "src": ".",
-              "dest": "plugins/crossbind/"
+              "dest": "mods/crossbind/"
             }
           ]
         }
@@ -42,8 +41,8 @@
       "label": "client",
       "platform": "win-x64",
       "dependencies": {
-        "github.com/LiteLDev/LeviLamina#client": "26.32.*",
-        "github.com/Maskviva/Pier#client": "26.32.2"
+        "github.com/LiteLDev/LeviLamina": "26.60.7",
+        "github.com/Redstone-Circuit-Communication/Pier": "26.60.2"
       },
       "assets": [
         {

@@ -1,6 +1,6 @@
 [package]
 name = "crossbind-mod"
-version = "0.2.1"
+version = "1.0.0"
 edition = "2021"
 license = "Apache-2.0"
 description = "Pier mod: lets Bedrock clients join servers on a different protocol version"
@@ -10,10 +10,17 @@ name = "crossbind"
 crate-type = ["cdylib"]
 
 [dependencies]
-bedrock-codec = { path = "../bedrock-codec" }
-bedrock-protocol = { path = "../bedrock-protocol" }
-pier-rs = { git = "https://github.com/Maskviva/pier", tag = "26.32.2" }
+bedrock-translator = { path = "../bedrock-translator" }
+
+[target.'cfg(windows)'.dependencies]
+pier-rs = "=3.0.0"
+
+[[bin]]
+name = "crossbind-gateway"
+path = "src/gateway.rs"
+required-features = ["gateway"]
 
 [features]
 default = []
+gateway = []
 client = ["pier-rs/client"]

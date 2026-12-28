@@ -6,6 +6,18 @@ pub struct Version {
 
 pub const VERSIONS: &[Version] = &[
     Version {
+        protocol: 2259,
+        name: "1.26.70",
+    },
+    Version {
+        protocol: 2225,
+        name: "1.26.60",
+    },
+    Version {
+        protocol: 2193,
+        name: "1.26.50",
+    },
+    Version {
         protocol: 2169,
         name: "1.26.45",
     },
@@ -83,7 +95,18 @@ pub const VERSIONS: &[Version] = &[
     },
 ];
 
-pub const TRANSLATABLE: &[u32] = &[859, 860, 898, 924, 944, 975, 1001, 2168, 2169];
+pub fn resolve(input: &str) -> Option<u32> {
+    let input = input.trim();
+    if !input.is_empty() && input.bytes().all(|c| c.is_ascii_digit()) {
+        let protocol = input.parse().ok()?;
+        return name_of(protocol).map(|_| protocol);
+    }
+    VERSIONS
+        .iter()
+        .find(|v| v.name == input)
+        .map(|v| v.protocol)
+        .or_else(|| crate::catalog::protocol_for_build(input))
+}
 
 pub fn name_of(protocol: u32) -> Option<&'static str> {
     VERSIONS
@@ -99,31 +122,9 @@ pub fn describe(protocol: u32) -> String {
     }
 }
 
-pub fn is_translatable(protocol: u32) -> bool {
-    TRANSLATABLE.contains(&protocol)
-}
-
-pub fn nearest_translatable_below(protocol: u32) -> Option<u32> {
-    TRANSLATABLE
-        .iter()
-        .copied()
-        .filter(|candidate| *candidate <= protocol)
-        .max()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn every_translatable_protocol_has_a_name() {
-        for protocol in TRANSLATABLE {
-            assert!(
-                name_of(*protocol).is_some(),
-                "protocol {protocol} is translatable but unnamed"
-            );
-        }
-    }
 
     #[test]
     fn version_table_is_sorted_and_unique() {
@@ -161,14 +162,5 @@ mod tests {
                  runs 1.21.130 -> 1.26.0 with nothing between them",
             );
         }
-    }
-
-    #[test]
-    fn nearest_below_picks_the_right_neighbour() {
-        assert_eq!(nearest_translatable_below(2200), Some(2169));
-        assert_eq!(nearest_translatable_below(1000), Some(975));
-        assert_eq!(nearest_translatable_below(900), Some(898));
-        assert_eq!(nearest_translatable_below(859), Some(859));
-        assert_eq!(nearest_translatable_below(800), None);
     }
 }

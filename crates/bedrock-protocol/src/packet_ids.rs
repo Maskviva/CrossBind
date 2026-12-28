@@ -1,6 +1,6 @@
 #![allow(dead_code)]
 
-pub const MAX_PACKET_ID: u16 = 350;
+pub const MAX_PACKET_ID: u16 = 353;
 
 pub mod ids {
     pub const KEEP_ALIVE: u16 = 0;
@@ -254,6 +254,8 @@ pub mod ids {
     pub const CLIENTBOUND_UPDATE_SOUND_DATA: u16 = 348;
     pub const SEND_PARTY_DESTINATION_COOKIE: u16 = 349;
     pub const PARTY_DESTINATION_COOKIE_RESPONSE: u16 = 350;
+    pub const SET_PLAYER_FURNACE_OPTIONS: u16 = 351;
+    pub const CLIENTBOUND_MATCHMAKING_STATE: u16 = 353;
 }
 
 pub use ids::*;
@@ -261,6 +263,25 @@ pub use ids::*;
 pub fn label(packet_id: u16) -> String {
     let name = match packet_id {
         ids::LOGIN => "Login",
+        ids::NETWORK_SETTINGS => "NetworkSettings",
+        ids::SERVER_TO_CLIENT_HANDSHAKE => "ServerToClientHandshake",
+        ids::RESOURCE_PACKS_INFO => "ResourcePacksInfo",
+        ids::RESOURCE_PACK_CLIENT_RESPONSE => "ResourcePackClientResponse",
+        ids::RESOURCE_PACK_DATA_INFO => "ResourcePackDataInfo",
+        ids::RESOURCE_PACK_CHUNK_DATA => "ResourcePackChunkData",
+        ids::RESOURCE_PACK_CHUNK_REQUEST => "ResourcePackChunkRequest",
+        ids::PLAYER_LIST => "PlayerList",
+        ids::DIMENSION_DATA => "DimensionData",
+        ids::VOXEL_SHAPES => "VoxelShapes",
+        ids::SYNC_ACTOR_PROPERTY => "SyncActorProperty",
+        ids::SYNC_WORLD_CLOCKS => "SyncWorldClocks",
+        ids::UPDATE_ATTRIBUTES => "UpdateAttributes",
+        ids::REQUEST_CHUNK_RADIUS => "RequestChunkRadius",
+        ids::CHUNK_RADIUS_UPDATED => "ChunkRadiusUpdated",
+        ids::SET_LOCAL_PLAYER_AS_INIT => "SetLocalPlayerAsInitialized",
+        ids::CLIENT_CACHE_STATUS => "ClientCacheStatus",
+        ids::CLIENT_CACHE_BLOB_STATUS => "ClientCacheBlobStatus",
+        ids::CLIENT_CACHE_MISS_RESPONSE => "ClientCacheMissResponse",
         ids::PLAY_STATUS => "PlayStatus",
         ids::DISCONNECT => "Disconnect",
         ids::RESOURCE_PACK_STACK => "ResourcePackStack",
@@ -283,6 +304,16 @@ pub fn label(packet_id: u16) -> String {
         ids::CONTAINER_OPEN => "ContainerOpen",
         ids::INVENTORY_CONTENT => "InventoryContent",
         ids::INVENTORY_SLOT => "InventorySlot",
+        ids::ITEM_REGISTRY => "ItemRegistry",
+        ids::ITEM_STACK_REQUEST => "ItemStackRequest",
+        ids::ITEM_STACK_RESPONSE => "ItemStackResponse",
+        ids::CREATIVE_CONTENT => "CreativeContent",
+        ids::PLAYER_AUTH_INPUT => "PlayerAuthInput",
+        ids::MOB_ARMOR_EQUIPMENT => "MobArmorEquipment",
+        ids::FULL_CHUNK_DATA => "LevelChunk",
+        ids::SUB_CHUNK => "SubChunk",
+        ids::SUB_CHUNK_REQUEST => "SubChunkRequest",
+        ids::AVAILABLE_ACTOR_ID_LIST => "AvailableActorIdentifiers",
         ids::CRAFTING_DATA => "CraftingData",
         ids::BLOCK_ACTOR_DATA => "BlockActorData",
         ids::LEGACY_TELEMETRY_EVENT => "LegacyTelemetryEvent",
@@ -304,6 +335,8 @@ pub fn label(packet_id: u16) -> String {
         ids::CLIENTBOUND_UPDATE_SOUND_DATA => "ClientboundUpdateSoundData",
         ids::SEND_PARTY_DESTINATION_COOKIE => "SendPartyDestinationCookie",
         ids::PARTY_DESTINATION_COOKIE_RESPONSE => "PartyDestinationCookieResponse",
+        ids::SET_PLAYER_FURNACE_OPTIONS => "SetPlayerFurnaceOptions",
+        ids::CLIENTBOUND_MATCHMAKING_STATE => "ClientboundMatchmakingState",
         _ => return format!("Packet#{packet_id}"),
     };
     name.to_owned()

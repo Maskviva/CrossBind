@@ -20,11 +20,61 @@ jobs:
 
       - run: cargo fmt --all -- --check
 
-      # The two protocol crates are host-independent and build anywhere. Only
-      # crossbind-mod pulls in pier-rs, which needs the Windows target.
-      - run: cargo clippy -p bedrock-codec -p bedrock-protocol --all-targets -- -D warnings
+      - run: cargo clippy --workspace --features gateway --all-targets -- -D warnings
 
-      - run: cargo test -p bedrock-codec -p bedrock-protocol --verbose
+      - run: cargo test --workspace --features gateway --verbose
+
+  gateway:
+    name: Check the Linux gateway
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: linux-gateway
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: tools/transport/go.mod
+          cache-dependency-path: tools/transport/go.sum
+      - run: go -C tools/transport test -mod=readonly -race ./...
+      - run: go -C tools/transport vet -mod=readonly ./...
+      - run: cargo build --release -p crossbind-mod --features gateway --bin crossbind-gateway
+      - run: python3 tools/stage_gateway.py --bin-dir target/release --build-transport
+      - name: Smoke-test the packaged gateway with an isolated network namespace
+        shell: bash
+        working-directory: target/crossbind-dist
+        run: |
+          sha256sum -c crossbind-gateway-linux-amd64.tar.gz.sha256
+          tar -xzf crossbind-gateway-linux-amd64.tar.gz
+          (cd crossbind-gateway && sha256sum -c SHA256SUMS)
+          printf 'online-mode=false\nserver-port=32225\nserver-udp-ports=32227\n' > server.properties
+          cat > compose.yaml <<'YAML'
+          services:
+            minecraft-creative:
+              image: debian:bookworm-slim
+              network_mode: none
+              command: ["sleep", "120"]
+          YAML
+          export CROSSBIND_TRUSTED_CIDRS=127.0.0.1/32
+          export CROSSBIND_SERVER_PROPERTIES="$PWD/server.properties"
+          export COMPOSE_FILE=compose.yaml:crossbind-gateway/compose.crossbind.yaml
+          docker compose config --quiet
+          trap 'docker compose down' EXIT
+          docker compose up -d --build
+          for _ in {1..20}; do
+            if docker compose logs crossbind-gateway | grep -q 'RakNet UDP port 32225 bound'; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker compose logs crossbind-gateway
+          exit 1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: crossbind-gateway-${{ github.sha }}-linux-amd64
+          path: target/crossbind-dist/crossbind-gateway-linux-amd64.tar.gz*
 
   build:
     name: Build the ${{ matrix.target_type }} mod
@@ -61,27 +111,28 @@ jobs:
             echo "FEATURES=" >> "$GITHUB_ENV"
           fi
 
+      - run: cargo test -p crossbind-mod --lib $FEATURES
+        shell: bash
+
       - run: cargo clippy -p crossbind-mod --all-targets $FEATURES -- -D warnings
         shell: bash
 
       - run: cargo build -p crossbind-mod --release $FEATURES --verbose
         shell: bash
 
-      # modpacker is not involved here, so the manifest is copied as it is and the
-      # platform field has to say which target this artifact is for.
-      - name: Stage the artifact
+      - uses: actions/setup-go@v6
+        if: matrix.target_type == 'server'
+        with:
+          go-version-file: tools/transport/go.mod
+          cache-dependency-path: tools/transport/go.sum
+
+      - name: Test local transport bridge
+        if: matrix.target_type == 'server'
+        run: go -C tools/transport test -mod=readonly ./...
+
+      - name: Verify Pier ABI and stage the artifact
         shell: bash
-        run: |
-          mkdir -p out
-          cp target/release/crossbind.dll out/
-          python -c "
-          import json
-          m = json.load(open('manifest.json'))
-          m['platform'] = '${{ matrix.target_type }}'
-          json.dump(m, open('out/manifest.json', 'w'), indent=4)
-          "
-          cp README.md LICENSE out/ 2>/dev/null || true
-          ls -l out
+        run: python -X utf8 tools/stage.py ${{ matrix.target_type }} --out out
 
       - uses: actions/upload-artifact@v7
         with:

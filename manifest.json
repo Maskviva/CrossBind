@@ -3,7 +3,7 @@
     "entry": "crossbind.dll",
     "type": "pier",
     "platform": "server",
-    "version": "0.2.1",
+    "version": "1.0.0",
     "author": "Maskviva",
     "description": "Cross-Protocol Adaptation Plugin",
     "dependencies": [
@@ -12,8 +12,8 @@
         }
     ],
     "minecraft": {
-        "bds_version": "1.26.32",
-        "levilamina_version": "26.32.0",
-        "abi_version": 1
+        "bds_version": "1.26.60",
+        "levilamina_version": "26.60.12",
+        "abi_version": 3
     }
 }

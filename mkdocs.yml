@@ -1,0 +1,108 @@
+site_name: CrossBind
+site_description: 纯 Rust Minecraft 基岩版跨版本协议转换模组与转换库（Pier ABI v3）
+repo_name: Maskviva/CrossBind
+repo_url: https://github.com/Maskviva/CrossBind
+
+theme:
+  name: material
+  language: zh
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: 切换到深色模式
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: 切换到浅色模式
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.tracking
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+plugins:
+  - search:
+      lang:
+        - zh
+        - en
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+nav:
+  - 首页: index.md
+  - 安装方式: install.md
+  - 配置与日志: config.md
+  - 注意事项与排障: notes.md
+  - 协议字段处理:
+      - 支持版本与共享转换: protocol/overview.md
+      - 1.26.40 ~ 1.26.70 明细: protocol/modern.md
+      - 1.21.120 ~ 1.26.32 明细: protocol/legacy.md
+  - 开发文档 (DevDocs):
+      - 概览: devdocs/README.md
+      - 新增协议版本指南: devdocs/ADDING-A-VERSION.md
+      - bedrock-codec 编解码:
+          - lib: devdocs/bedrock-codec/lib.md
+          - reader: devdocs/bedrock-codec/reader.md
+          - writer: devdocs/bedrock-codec/writer.md
+          - wrapper: devdocs/bedrock-codec/wrapper.md
+          - types 概览: devdocs/bedrock-codec/types/mod.md
+          - primitives: devdocs/bedrock-codec/types/primitives.md
+          - enums: devdocs/bedrock-codec/types/enums.md
+          - nbt: devdocs/bedrock-codec/types/nbt.md
+          - item: devdocs/bedrock-codec/types/item.md
+          - actor_data: devdocs/bedrock-codec/types/actor_data.md
+          - commands: devdocs/bedrock-codec/types/commands.md
+          - gameplay: devdocs/bedrock-codec/types/gameplay.md
+          - level_settings: devdocs/bedrock-codec/types/level_settings.md
+      - bedrock-protocol 核心:
+          - lib: devdocs/bedrock-protocol/lib.md
+          - versions: devdocs/bedrock-protocol/versions.md
+          - packet_ids: devdocs/bedrock-protocol/packet_ids.md
+          - direction: devdocs/bedrock-protocol/direction.md
+          - base: devdocs/bedrock-protocol/base.md
+          - connection: devdocs/bedrock-protocol/connection.md
+          - manager: devdocs/bedrock-protocol/manager.md
+          - mapping: devdocs/bedrock-protocol/mapping.md
+          - pipeline: devdocs/bedrock-protocol/pipeline.md
+          - translator: devdocs/bedrock-protocol/translator.md
+          - sound_events: devdocs/bedrock-protocol/sound_events.md
+          - rewriter 概览: devdocs/bedrock-protocol/rewriter/mod.md
+          - rewriter/actor_event: devdocs/bedrock-protocol/rewriter/actor_event.md
+          - rewriter/sound: devdocs/bedrock-protocol/rewriter/sound.md
+      - 逐版本转换步骤 (steps):
+          - steps 概览: devdocs/bedrock-protocol/steps/mod.md
+          - v2225 ↔ v2259 (1.26.60 ↔ 1.26.70): devdocs/bedrock-protocol/steps/v2225_v2259.md
+          - v2193 ↔ v2225 (1.26.50 ↔ 1.26.60): devdocs/bedrock-protocol/steps/v2193_v2225.md
+          - v2169 ↔ v2193 (1.26.45 ↔ 1.26.50): devdocs/bedrock-protocol/steps/v2169_v2193.md
+          - v1001 ↔ v2168 (1.26.30 ↔ 1.26.40): devdocs/bedrock-protocol/steps/v1001_v2168.md
+          - crafting_data_v2168: devdocs/bedrock-protocol/steps/crafting_data_v2168.md
+          - item_stack_v2168: devdocs/bedrock-protocol/steps/item_stack_v2168.md
+          - player_list_v2168: devdocs/bedrock-protocol/steps/player_list_v2168.md
+          - set_score_v2168: devdocs/bedrock-protocol/steps/set_score_v2168.md
+          - v975 ↔ v1001 (1.26.20 ↔ 1.26.30): devdocs/bedrock-protocol/steps/v975_v1001.md
+          - v944 ↔ v975 (1.26.10 ↔ 1.26.20): devdocs/bedrock-protocol/steps/v944_v975.md
+          - v924 ↔ v944 (1.26.0 ↔ 1.26.10): devdocs/bedrock-protocol/steps/v924_v944.md
+          - v898 ↔ v924 (1.21.130 ↔ 1.26.0): devdocs/bedrock-protocol/steps/v898_v924.md
+          - v860 ↔ v898 (1.21.124 ↔ 1.21.130): devdocs/bedrock-protocol/steps/v860_v898.md
+          - v859 ↔ v860 (1.21.120 ↔ 1.21.124): devdocs/bedrock-protocol/steps/v859_v860.md
+      - crossbind-mod 模组层:
+          - lib: devdocs/crossbind-mod/lib.md
+          - native 与日志配置: devdocs/crossbind-mod/native_and_logging.md

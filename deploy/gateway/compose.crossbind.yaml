@@ -1,0 +1,33 @@
+services:
+  crossbind-gateway:
+    build:
+      context: ${CROSSBIND_GATEWAY_DIR:-./crossbind-gateway}
+    platform: linux/amd64
+    network_mode: "service:minecraft-creative"
+    depends_on:
+      minecraft-creative:
+        condition: service_started
+        restart: true
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    restart: "on-failure:3"
+    environment:
+      CROSSBIND_SERVER_VERSION: "1.26.60"
+      CROSSBIND_TRUSTED_CIDRS: "${CROSSBIND_TRUSTED_CIDRS:?Set trusted IPv4 CIDRs for your private test network}"
+      GOMAXPROCS: "2"
+      GOMEMLIMIT: 256MiB
+    volumes:
+      - type: bind
+        source: "${CROSSBIND_SERVER_PROPERTIES:?Set the host path to the actual server.properties}"
+        target: /opt/crossbind/server.properties
+        read_only: true
+        bind:
+          create_host_path: false
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: "2"
