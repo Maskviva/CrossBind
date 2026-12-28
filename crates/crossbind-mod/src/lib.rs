@@ -239,13 +239,15 @@ impl LeviMod for Crossbind {
 
         // 连接关闭时同步清理会话状态与 native 层的 NetworkPeer* 缓存，防止指针复用误判
         let lifecycle_map = Arc::clone(&connections);
-        let lifecycle = ctx.packets().on_connection(move |conn_id, _, state| {
-            lifecycle_map.clear(conn_id);
-            #[cfg(not(feature = "client"))]
-            if state == ConnectionState::Closed {
-                native::forget_connection(conn_id);
-            }
-        })?;
+        let lifecycle =
+            ctx.packets()
+                .on_connection(move |conn_id, _, #[allow(unused)] state| {
+                    lifecycle_map.clear(conn_id);
+                    #[cfg(not(feature = "client"))]
+                    if state == ConnectionState::Closed {
+                        native::forget_connection(conn_id);
+                    }
+                })?;
         self.hooks = vec![packets, lifecycle];
 
         #[cfg(not(feature = "client"))]
