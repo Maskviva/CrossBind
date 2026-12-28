@@ -89,10 +89,11 @@ fn direction(direction: Direction) -> Way {
 }
 
 impl LeviMod for Crossbind {
-    fn on_load(ctx: &ModContext) -> Result<Self> {
+    fn on_load(#[allow(unused)] ctx: &ModContext) -> Result<Self> {
         let root = bds_root_dir();
         let config_path = root.join("mods").join("crossbind").join("config.json");
         let (config, config_warning) = config::ModConfig::load_or_create(&config_path);
+
         Ok(Self {
             config_path,
             config,

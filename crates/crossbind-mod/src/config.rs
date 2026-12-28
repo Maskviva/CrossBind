@@ -12,7 +12,7 @@ pub const DEFAULT_LOG_DIR: &str = "logs/crossbind";
 pub const DEFAULT_CLEANUP_INTERVAL_HOURS: u64 = 2;
 
 /// CrossBind 模组顶层配置。
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ModConfig {
     /// 文件日志与自动清理配置。
     pub logging: LoggingConfig,
@@ -35,14 +35,6 @@ impl Default for LoggingConfig {
             enabled: true,
             dir: DEFAULT_LOG_DIR.to_string(),
             cleanup_interval_hours: DEFAULT_CLEANUP_INTERVAL_HOURS,
-        }
-    }
-}
-
-impl Default for ModConfig {
-    fn default() -> Self {
-        Self {
-            logging: LoggingConfig::default(),
         }
     }
 }

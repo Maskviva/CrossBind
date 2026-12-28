@@ -455,12 +455,13 @@ unsafe fn translate_inbound(peer_ptr: usize, packet: &mut MsvcString) -> bool {
         Outcome::Unchanged => true,
         Outcome::Drop => false,
         Outcome::Rewritten(new_body) => {
-            if new_body.as_slice() != body && !packet.replace_body(header_len, &new_body) {
-                if !WARNED_NO_GROW.swap(true, Ordering::AcqRel) {
-                    let msg = "native inbound rewrite could not grow std::string (assign/resize symbol missing); packet forwarded unchanged";
-                    ctx.logger.warn(msg);
-                    ctx.file_log.write("WARN", msg);
-                }
+            if new_body.as_slice() != body
+                && !packet.replace_body(header_len, &new_body)
+                && !WARNED_NO_GROW.swap(true, Ordering::AcqRel)
+            {
+                let msg = "native inbound rewrite could not grow std::string (assign/resize symbol missing); packet forwarded unchanged";
+                ctx.logger.warn(msg);
+                ctx.file_log.write("WARN", msg);
             }
             true
         }
@@ -643,7 +644,7 @@ mod tests {
             assert!(s.replace_body(2, &[1, 2, 3]));
             assert_eq!(s.as_slice(), &[0xC1, 0x01, 1, 2, 3]);
             s.clear();
-            assert_eq!(s.as_slice(), &[]);
+            assert_eq!(s.as_slice(), &[] as &[u8]);
         }
     }
 
