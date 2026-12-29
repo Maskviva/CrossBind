@@ -1,7 +1,7 @@
 /.idea
 /target
 /bds server/
-/devdocs
+/out
 Cargo.lock
 
 CONVENTIONS.md

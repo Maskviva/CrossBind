@@ -29,8 +29,7 @@ def stage(side, out, tag):
     manifest = json.loads((ROOT / 'manifest.json').read_text(encoding='utf8'))
     cargo = tomllib.loads((ROOT / 'crates/crossbind-mod/Cargo.toml').read_text(encoding='utf8'))
     lip = tomllib.loads((ROOT / 'lip.toml').read_text(encoding='utf8'))
-    tooth = json.loads((ROOT / 'tooth.json').read_text(encoding='utf8'))
-    versions = {manifest['version'], cargo['package']['version'], tooth['version'], lip['version']}
+    versions = {manifest['version'], cargo['package']['version'], lip['version']}
     if tag:
         versions.add(tag.removeprefix('v'))
     if len(versions) != 1 or manifest['minecraft']['abi_version'] != 3:
