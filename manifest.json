@@ -3,7 +3,7 @@
     "entry": "crossbind.dll",
     "type": "pier",
     "platform": "server",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "author": "Maskviva",
     "description": "Cross-Protocol Adaptation Plugin",
     "dependencies": [

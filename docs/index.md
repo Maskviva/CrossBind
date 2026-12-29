@@ -1,4 +1,4 @@
-# CrossBind 1.0.1
+# CrossBind 1.0.2
 
 **CrossBind** 是面向 Minecraft Bedrock Dedicated Server（BDS）的纯 Rust 跨版本协议转换模组与独立转换库。它通过 [Pier](https://github.com/Redstone-Circuit-Communication/Pier)（ABI v3）接入 LeviLamina，并利用 Pier 的 `native_detour` 在 BDS 解码前完成原生 NetherNet 握手协议号改写及入站包重写。
 
@@ -15,7 +15,7 @@
 | 目标服务端 | BDS `1.26.60.6`（协议 `2225`）                      |
 | 模组加载器 | LeviLamina `26.60.12` / `26.60.14`              |
 | 跨语言宿主 | Pier `26.60.2`（ABI v3，需在配置文件开启 `native_detour`） |
-| CrossBind 版本 | `1.0.1`                                         |
+| CrossBind 版本 | `1.0.2`                                         |
 
 ## 文档导航
 

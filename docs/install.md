@@ -2,7 +2,7 @@
 
 ## 前置依赖
 
-在安装 CrossBind `1.0.1` 前，请确保服务端已正确安装以下组件：
+在安装 CrossBind `1.0.2` 前，请确保服务端已正确安装以下组件：
 
 - lip 前往[levimc文档](https://levimc.org/zh-Hans/tutorials/server/first-server/)安装
 - Minecraft Bedrock Dedicated Server `1.26.60.6`（协议 `2225`）
@@ -25,7 +25,7 @@
 在服务器的根目录下执行
 
 ```powershell
-lip install github.com/Maskviva/CrossBind@v1.0.1
+lip install github.com/Maskviva/CrossBind@v1.0.2
 ```
 
 如果需要安装其他请版本使用
@@ -42,13 +42,13 @@ lip install github.com/Maskviva/CrossBind@<版本号>
 4. 启动服务端，控制台出现以下两行即表示生效：
 
 ```text
-[crossbind] CrossBind v1.0.1 starting (config: ...\mods\crossbind\config.json)
+[crossbind] CrossBind v1.0.2 starting (config: ...\mods\crossbind\config.json)
 [crossbind] native negotiation + inbound rewrite active (pure-Rust via Pier native_detour): NetherNet ... -> 2225; BDS handles authentication
 ```
 
 ## 方式三：从源码构建安装
 
-CrossBind `1.0.1` 为纯 Rust 实现，仅需标准 MSVC Rust 工具链（`x86_64-pc-windows-msvc`），不需要 Xmake 或 LLVM：
+CrossBind `1.0.2` 为纯 Rust 实现，仅需标准 MSVC Rust 工具链（`x86_64-pc-windows-msvc`），不需要 Xmake 或 LLVM：
 
 先从 github 上克隆项目到本地
 

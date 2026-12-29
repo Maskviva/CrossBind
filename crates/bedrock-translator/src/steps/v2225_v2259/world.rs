@@ -64,6 +64,36 @@ pub(super) fn transfer(w: &mut PacketWrapper, newer: bool) -> Result<()> {
     Ok(())
 }
 
+/// Protocol 2259 (1.26.70) added `CurrentCmdVersion` enum values
+/// (`GameTestRunSetMultiTag` = 56, `SameActorBlockReplacementRetainsItemsFix` = 57)
+/// to `CommandRequestPacket` (ID 77). Protocol 2225 (1.26.60) rejects unknown
+/// `CurrentCmdVersion` strings in `readNoHeader` with a terminating violation.
+pub(super) fn command_request(w: &mut PacketWrapper, newer: bool) -> Result<()> {
+    let r = w.reader();
+    let start = r.position();
+    r.read_string()?; // command
+    r.read_string()?; // origin.type (string since v898)
+    Uuid::read(r)?; // origin.uuid
+    r.read_string()?; // origin.request_id
+    r.read_i64_le()?; // origin.player_id
+    r.read_bool()?; // is_internal
+    let prefix = r.bytes_from(start);
+    let version = r.read_string()?;
+    w.writer().write_bytes(prefix);
+    if !newer
+        && !version.eq_ignore_ascii_case("latest")
+        && !version.eq_ignore_ascii_case("firstversion")
+    {
+        w.writer().write_string("latest");
+    } else {
+        w.writer().write_string(&version);
+    }
+    if w.has_remaining() {
+        return Err(Error::Invalid("trailing CommandRequest bytes"));
+    }
+    Ok(())
+}
+
 /// Protocol 2259 (1.26.70) appended field 8 `Last Output Is Raw Message` (`bool`)
 /// to `CommandBlockUpdatePacket` (ID 78).
 pub(super) fn command_block_update(w: &mut PacketWrapper, newer: bool) -> Result<()> {
@@ -95,6 +125,39 @@ pub(super) fn command_block_update(w: &mut PacketWrapper, newer: bool) -> Result
     }
     if w.has_remaining() {
         return Err(Error::Invalid("trailing CommandBlockUpdate bytes"));
+    }
+    Ok(())
+}
+
+/// Protocol 2259 (1.26.70) appended `raw_message` (`Optional<Str>`) to each
+/// `CommandOutputMessage` entry in `CommandOutputPacket` (ID 79).
+pub(super) fn command_output(w: &mut PacketWrapper, newer: bool) -> Result<()> {
+    let r = w.reader();
+    let start = r.position();
+    r.read_string()?; // origin.type (string since v898)
+    Uuid::read(r)?; // origin.uuid
+    r.read_string()?; // origin.request_id
+    r.read_i64_le()?; // origin.player_id
+    r.read_string()?; // output_type (string since v898)
+    r.read_u32_le()?; // success_count
+    let prefix = r.bytes_from(start);
+    w.writer().write_bytes(prefix);
+
+    w.passthrough_each(|w| {
+        w.passthrough::<Str>()?; // message_id
+        w.passthrough::<Bool>()?; // internal
+        w.passthrough_each(|w| w.passthrough::<Str>().map(drop))?; // parameters
+        if newer {
+            w.write::<Bool>(false); // raw_message: None
+        } else {
+            w.read::<Optional<Str>>()?; // raw_message
+        }
+        Ok(())
+    })?;
+
+    w.passthrough::<Optional<Str>>()?; // data_set
+    if w.has_remaining() {
+        return Err(Error::Invalid("trailing CommandOutput bytes"));
     }
     Ok(())
 }
@@ -335,5 +398,65 @@ mod tests {
         let mut w_down = PacketWrapper::new(&v2259_keep_void);
         structure_block_update(&mut w_down, false).unwrap();
         assert_eq!(w_down.finish(), v2225);
+    }
+
+    #[test]
+    fn command_output_appends_and_strips_raw_message() {
+        let mut w = Writer::new();
+        w.write_string("player");
+        Uuid::write(&mut w, &MceUuid { msb: 1, lsb: 2 });
+        w.write_string("");
+        w.write_i64_le(42);
+        w.write_string("alloutput");
+        w.write_u32_le(1);
+        w.write_count(2);
+        // message 0
+        w.write_string("commands.clear.success");
+        w.write_bool(false);
+        w.write_count(2);
+        w.write_string("Steve");
+        w.write_string("3");
+        // message 1
+        w.write_string("commands.generic.success");
+        w.write_bool(true);
+        w.write_count(0);
+        Optional::<Str>::write(&mut w, &None); // data_set
+        let v2225 = w.into_vec();
+
+        // 2225 -> 2259 appends one `false` byte per message
+        let mut w_up = PacketWrapper::new(&v2225);
+        command_output(&mut w_up, true).unwrap();
+        let v2259 = w_up.finish();
+        assert_eq!(v2259.len(), v2225.len() + 2);
+
+        // 2259 (raw_message = None) -> 2225 round-trips cleanly
+        let mut w_down = PacketWrapper::new(&v2259);
+        command_output(&mut w_down, false).unwrap();
+        assert_eq!(w_down.finish(), v2225);
+
+        // 2259 (raw_message = Some(...)) -> 2225 strips both flag and string
+        let mut w = Writer::new();
+        w.write_string("player");
+        Uuid::write(&mut w, &MceUuid { msb: 1, lsb: 2 });
+        w.write_string("");
+        w.write_i64_le(42);
+        w.write_string("alloutput");
+        w.write_u32_le(1);
+        w.write_count(1);
+        w.write_string("commands.me.output");
+        w.write_bool(false);
+        w.write_count(1);
+        w.write_string("Steve");
+        Optional::<Str>::write(&mut w, &Some("raw text".to_string()));
+        Optional::<Str>::write(&mut w, &Some(r#"{"k":1}"#.to_string()));
+        let v2259_raw = w.into_vec();
+
+        let mut w_down_raw = PacketWrapper::new(&v2259_raw);
+        command_output(&mut w_down_raw, false).unwrap();
+        let stripped = w_down_raw.finish();
+
+        let mut w_reup = PacketWrapper::new(&stripped);
+        command_output(&mut w_reup, true).unwrap();
+        assert_eq!(w_reup.finish().len(), stripped.len() + 1);
     }
 }

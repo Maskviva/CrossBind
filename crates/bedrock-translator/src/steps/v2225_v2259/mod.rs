@@ -15,9 +15,13 @@ pub fn downgrade() -> Translator {
         .clientbound(ids::START_GAME, |w, _| start_game::managed_chat(w, true))
         .clientbound(ids::PLAY_SOUND, |w, _| world::play_sound(w, true))
         .clientbound(ids::TRANSFER, |w, _| world::transfer(w, true))
+        .serverbound(ids::COMMAND_REQUEST, |w, _| {
+            world::command_request(w, false)
+        })
         .serverbound(ids::COMMAND_BLOCK_UPDATE, |w, _| {
             world::command_block_update(w, false)
         })
+        .clientbound(ids::COMMAND_OUTPUT, |w, _| world::command_output(w, true))
         .clientbound(ids::STRUCTURE_BLOCK_UPDATE, |w, _| {
             world::structure_block_update(w, true)
         })
@@ -34,9 +38,13 @@ pub fn upgrade() -> Translator {
         .clientbound(ids::START_GAME, |w, _| start_game::managed_chat(w, false))
         .clientbound(ids::PLAY_SOUND, |w, _| world::play_sound(w, false))
         .clientbound(ids::TRANSFER, |w, _| world::transfer(w, false))
+        .serverbound(ids::COMMAND_REQUEST, |w, _| {
+            world::command_request(w, true)
+        })
         .serverbound(ids::COMMAND_BLOCK_UPDATE, |w, _| {
             world::command_block_update(w, true)
         })
+        .clientbound(ids::COMMAND_OUTPUT, |w, _| world::command_output(w, false))
         .clientbound(ids::STRUCTURE_BLOCK_UPDATE, |w, _| {
             world::structure_block_update(w, false)
         })
