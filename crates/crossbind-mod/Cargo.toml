@@ -1,6 +1,6 @@
 [package]
 name = "crossbind-mod"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 license = "Apache-2.0"
 description = "Pier mod: lets Bedrock clients join servers on a different protocol version"
