@@ -80,7 +80,7 @@ jobs:
           for t in server client; do
             echo "--- $t"
             find "$t"
-            ( cd "$t" && zip -r "../crossbind-$t-windows-x64.zip" . )
+            ( cd "$t" && zip -r "../crossbind-$t-windows-x64.zip" crossbind )
           done
 
       - uses: softprops/action-gh-release@v2
