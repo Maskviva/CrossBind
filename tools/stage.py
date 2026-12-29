@@ -40,7 +40,8 @@ def stage(side, out, tag):
     manifest['platform'] = side
     if client:
         manifest['minecraft']['levilamina_version'] = '26.60.7'
-    out.mkdir(exist_ok=True, parents=True)
+    pkg_dir = out / 'crossbind'
+    pkg_dir.mkdir(exist_ok=True, parents=True)
     files = [dll, ROOT / 'README.md', ROOT / 'INTEROP.md', ROOT / 'LICENSE']
     if not client:
         files.append(ROOT / 'tools/crossbind-debug.cmd')
@@ -49,8 +50,9 @@ def stage(side, out, tag):
                        cwd=ROOT / 'tools/transport', check=True)
         files.append(helper)
     for src in files:
-        shutil.copy2(src, out)
-    (out / 'manifest.json').write_text(json.dumps(manifest, indent=4) + '\n', encoding='utf8')
+        shutil.copy2(src, pkg_dir)
+    (pkg_dir / 'manifest.json').write_text(json.dumps(manifest, indent=4) + '\n', encoding='utf8')
+
     names = ['manifest.json', *(src.name for src in files)]
     packages = {f'crossbind-{side}-windows-x64.zip': names}
     if not client:
@@ -59,7 +61,7 @@ def stage(side, out, tag):
     for filename, entries in packages.items():
         with ZipFile(DIST / filename, 'w', ZIP_DEFLATED) as archive:
             for name in entries:
-                archive.write(out / name, name)
+                archive.write(pkg_dir / name, f'crossbind/{name}')
 
 
 if __name__ == '__main__':
